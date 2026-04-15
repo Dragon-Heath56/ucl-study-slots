@@ -1,0 +1,3 @@
+# AWS Lambda includes boto3, so the function can run without packaging extras.
+# Keep this file for SAM builds and future dependencies.
+

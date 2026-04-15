@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>UCL Study Slots</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="top-band" aria-labelledby="page-title">
+        <div>
+          <p class="eyebrow">UCL Study Slots</p>
+          <h1 id="page-title">Find a focused study session.</h1>
+          <p class="lead">Post a revision slot, claim a seat, and keep your course mates in sync.</p>
+        </div>
+        <img src="assets/study-session.svg" alt="Students studying together around a laptop">
+      </section>
+
+      <section class="setup-bar" aria-label="API setup">
+        <label for="api-endpoint">API endpoint</label>
+        <input id="api-endpoint" name="api-endpoint" type="url" placeholder="https://abc123.execute-api.eu-west-2.amazonaws.com">
+        <button id="save-endpoint" type="button">Save</button>
+      </section>
+
+      <section class="workspace" aria-label="Study slots">
+        <form id="slot-form" class="slot-form">
+          <h2>Create a study slot</h2>
+          <label>
+            Module code
+            <input name="moduleCode" value="COMP0005" required pattern="[A-Za-z]{3,5}[0-9]{4}">
+          </label>
+          <label>
+            Topic
+            <input name="title" placeholder="Algorithms revision" maxlength="80" required>
+          </label>
+          <label>
+            Location
+            <input name="location" placeholder="UCL Main Library" maxlength="80" required>
+          </label>
+          <label>
+            Starts at
+            <input name="startsAt" type="datetime-local" required>
+          </label>
+          <label>
+            Capacity
+            <input name="capacity" type="number" min="1" max="12" value="4" required>
+          </label>
+          <label>
+            Host name
+            <input name="hostName" placeholder="Aisha" maxlength="40" required>
+          </label>
+          <button type="submit">Post slot</button>
+        </form>
+
+        <section class="slots-panel" aria-labelledby="slots-heading">
+          <div class="slots-heading-row">
+            <h2 id="slots-heading">Available slots</h2>
+            <button id="refresh-slots" type="button">Refresh</button>
+          </div>
+          <p id="status" class="status" role="status">Add the API endpoint after deployment.</p>
+          <div id="slots" class="slots-grid"></div>
+        </section>
+      </section>
+    </main>
+
+    <template id="slot-card-template">
+      <article class="slot-card">
+        <div>
+          <p class="module"></p>
+          <h3></h3>
+        </div>
+        <dl>
+          <div>
+            <dt>Where</dt>
+            <dd class="location"></dd>
+          </div>
+          <div>
+            <dt>When</dt>
+            <dd class="time"></dd>
+          </div>
+          <div>
+            <dt>Host</dt>
+            <dd class="host"></dd>
+          </div>
+          <div>
+            <dt>Seats</dt>
+            <dd class="seats"></dd>
+          </div>
+        </dl>
+        <div class="card-actions">
+          <button class="claim" type="button">Claim seat</button>
+          <button class="delete" type="button">Delete</button>
+        </div>
+      </article>
+    </template>
+
+    <script src="app.js"></script>
+  </body>
+</html>
+

@@ -1,0 +1,118 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: UCL Study Slots - a simple serverless study meetup app.
+
+Globals:
+  Function:
+    Runtime: python3.12
+    Timeout: 10
+    MemorySize: 128
+    Architectures:
+      - x86_64
+    Environment:
+      Variables:
+        TABLE_NAME: !Ref StudySlotsTable
+
+Resources:
+  StudySlotsApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      CorsConfiguration:
+        AllowOrigins:
+          - '*'
+        AllowHeaders:
+          - Content-Type
+        AllowMethods:
+          - GET
+          - POST
+          - PATCH
+          - DELETE
+          - OPTIONS
+
+  StudySlotsFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: backend/
+      Handler: app.handler
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref StudySlotsTable
+      Events:
+        ListSessions:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref StudySlotsApi
+            Path: /sessions
+            Method: GET
+        CreateSession:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref StudySlotsApi
+            Path: /sessions
+            Method: POST
+        ClaimSession:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref StudySlotsApi
+            Path: /sessions/{id}/claim
+            Method: PATCH
+        DeleteSession:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref StudySlotsApi
+            Path: /sessions/{id}
+            Method: DELETE
+
+  StudySlotsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: id
+          AttributeType: S
+      KeySchema:
+        - AttributeName: id
+          KeyType: HASH
+      Tags:
+        - Key: Project
+          Value: UCLStudySlots
+
+  FrontendBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      WebsiteConfiguration:
+        IndexDocument: index.html
+        ErrorDocument: index.html
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: false
+        BlockPublicPolicy: false
+        IgnorePublicAcls: false
+        RestrictPublicBuckets: false
+      Tags:
+        - Key: Project
+          Value: UCLStudySlots
+
+  FrontendBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref FrontendBucket
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: PublicReadForStaticWebsite
+            Effect: Allow
+            Principal: '*'
+            Action: s3:GetObject
+            Resource: !Sub '${FrontendBucket.Arn}/*'
+
+Outputs:
+  ApiEndpoint:
+    Description: Base URL for the HTTP API.
+    Value: !Sub 'https://${StudySlotsApi}.execute-api.${AWS::Region}.amazonaws.com'
+  FrontendBucketName:
+    Description: S3 bucket that hosts the static frontend files.
+    Value: !Ref FrontendBucket
+  StaticSiteUrl:
+    Description: Public S3 static website URL.
+    Value: !GetAtt FrontendBucket.WebsiteURL
+
